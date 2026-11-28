@@ -1,0 +1,16 @@
+# Dependabot : alerte et propose une mise à jour quand une dépendance npm a une faille
+# connue ou une nouvelle version. Le délai de 7 jours évite d'adopter une version
+# publiée la veille : la plupart des paquets piégés (ver Shai-Hulud, 2025) sont
+# détectés et retirés en quelques jours.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      outillage:
+        dependency-type: "development"
