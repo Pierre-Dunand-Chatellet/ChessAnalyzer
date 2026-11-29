@@ -34,7 +34,7 @@ npm run build    # typecheck + build dans dist/
 | `src/AnalysisView.tsx` | Écrans de chargement, d'erreur et d'analyse |
 | `src/App.tsx` | Écran d'accueil (saisie du PGN) |
 | `src/Entete.tsx`, `src/Pied.tsx` | Barre du haut (monogramme → portfolio) et pied de page (retour, mentions légales, licence de Stockfish) |
-| `src/index.css` | Palette « nuit » du portfolio (tokens Tailwind `@theme`) et polices Syne, Geist, JetBrains Mono embarquées dans `src/fonts/` |
+| `src/index.css` | Palette « nuit » du portfolio (tokens Tailwind `@theme`) et polices embarquées dans `src/fonts/` : Schibsted Grotesk (texte et titres), Nanum Pen Script (notes manuscrites, `--font-plume`), JetBrains Mono (zone de saisie du PGN) |
 
 ## Déploiement
 
