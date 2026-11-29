@@ -1,4 +1,3 @@
-// Copie le moteur Stockfish (worker + wasm + licence GPL) dans public/ pour qu'il soit servi tel quel.
 import { copyFileSync, mkdirSync } from 'node:fs'
 
 const src = 'node_modules/stockfish'

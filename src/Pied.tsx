@@ -1,5 +1,3 @@
-// Pied de page : rappel du portfolio, mentions légales, et ce que la licence de Stockfish (GPL v3) exige
-// de montrer à qui reçoit le moteur dans son navigateur : la licence et l'accès au code source.
 const lien = 'inline-block py-2 underline underline-offset-4 hover:text-encre'
 
 export default function Pied() {

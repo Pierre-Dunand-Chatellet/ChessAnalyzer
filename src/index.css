@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-/* Identité « feuille de notation » (2026-11-14) : la partie se relit comme la feuille
-   remplie pendant un tournoi. Fond de table bleu-gris, feuille blanche à lignes, coups
-   écrits au stylo bleu (Nanum Pen Script), gaffes et imprécisions à l'encre rouge.
-   Texte en Schibsted Grotesk, la police du portfolio (le rappel). JetBrains Mono ne
-   sert plus qu'au PGN collé, qui est du code.
-   Polices embarquées dans l'application : aucune requête vers un service tiers. */
 @font-face {
   font-family: "Schibsted Grotesk";
   font-style: normal;
@@ -29,19 +23,19 @@
 }
 
 @theme {
-  --color-papier: #e6eaef;        /* la table */
-  --color-papier-2: #ffffff;      /* la feuille */
+  --color-papier: #e6eaef;
+  --color-papier-2: #ffffff;
   --color-papier-3: #eef2f7;
   --color-papier-4: #dde3ec;
   --color-encre: #1c2333;
-  --color-encre-douce: #4a5263;   /* 7,6:1 sur la feuille */
-  --color-encre-faible: #6b7385;  /* 4,8:1 sur la feuille */
+  --color-encre-douce: #4a5263;
+  --color-encre-faible: #6b7385;
   --color-filet: rgb(28 35 51 / 0.16);
   --color-filet-fort: rgb(28 35 51 / 0.45);
-  --color-ligne: #c9d1de;         /* les lignes de la feuille */
-  --color-accent: #2b3a8f;        /* le stylo bleu */
+  --color-ligne: #c9d1de;
+  --color-accent: #2b3a8f;
   --color-accent-fort: #1f2c75;
-  --color-rouge: #b42318;         /* l'encre rouge des fautes */
+  --color-rouge: #b42318;
 
   --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
   --font-display: "Schibsted Grotesk", system-ui, sans-serif;

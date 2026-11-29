@@ -1,4 +1,3 @@
-// Barre du haut commune aux deux écrans : l'icône de l'analyseur et son nom. Le retour au portfolio est dans le pied de page.
 export default function Entete() {
   return (
     <header className="flex h-14 items-center gap-3 border-b-2 border-encre bg-papier-2 px-4 sm:px-6">

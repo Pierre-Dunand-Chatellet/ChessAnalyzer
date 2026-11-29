@@ -4,7 +4,6 @@ import { Chessboard } from 'react-chessboard'
 import { formatScore, labelFor, moveAccuracy, tryMove, uciToSan, whitePercent, type Game, type Label, type PositionEval } from './analysis.ts'
 import { useAnalysis } from './useAnalysis.ts'
 
-// Les symboles d'annotation des livres d'échecs, écrits à l'encre : bleu pour les bons coups, rouge pour les fautes.
 const LABELS: Record<Label, { sym: string; cls: string }> = {
   Brillant: { sym: '!!', cls: 'text-accent' },
   Bon: { sym: '!', cls: 'text-accent' },
@@ -97,7 +96,6 @@ function Summary({ game, evals, labels }: { game: Game; evals: (PositionEval | u
 }
 
 
-// Icônes de navigation dessinées (trait de 2 px), à la place des caractères Unicode.
 function Icone({ d }: { d: string }) {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -117,7 +115,6 @@ const moveNo = (m: Move) => `${m.before.split(' ')[5]}${m.color === 'w' ? '.' : 
 
 export default function AnalysisView({ game, onBack }: { game: Game; onBack: () => void }) {
   const [ply, setPly] = useState(0)
-  // Variante jouée à la main depuis la position `ply` de la partie ; vide = on suit la partie.
   const [line, setLine] = useState<Move[]>([])
   const [flipped, setFlipped] = useState(false)
   const last = game.fens.length - 1
@@ -135,7 +132,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
     setLine([])
     setPly(clamp(p))
   }
-  // Mises à jour fonctionnelles : plusieurs touches peuvent arriver avant le rendu suivant.
   const back = () => (line.length ? setLine((l) => l.slice(0, -1)) : setPly((p) => clamp(p - 1)))
   const forward = () => {
     if (!line.length) setPly((p) => clamp(p + 1))
@@ -157,7 +153,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
   const onDrop = ({ sourceSquare, targetSquare }: { sourceSquare: string; targetSquare: string | null }) => {
     const m = targetSquare ? tryMove(shownFen, sourceSquare, targetSquare) : null
     if (!m) return false
-    // Rejouer le coup de la partie revient simplement à avancer.
     if (!line.length && m.lan === game.moves[ply]?.lan) go(ply + 1)
     else setLine([...line, m])
     return true
@@ -165,8 +160,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
 
   const listRef = useRef<HTMLDivElement>(null)
   const activeRef = useRef<HTMLButtonElement>(null)
-  // Pas de scrollIntoView : il fait aussi défiler la page (sur mobile, la liste est sous l'échiquier).
-  // On ne fait défiler que la liste ; sur mobile elle n'a pas de hauteur max, donc rien ne bouge.
   useEffect(() => {
     const list = listRef.current
     const el = activeRef.current
@@ -203,7 +196,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
   const current = cache.get(shownFen)
   const prev = prevFen ? cache.get(prevFen) : undefined
   const label = line.length ? labelFor(shownMove!, prev, current) : ply > 0 ? labels[ply - 1] : null
-  // Pendant que la position affichée se calcule, la barre garde la dernière éval connue.
   const barScore = current?.score ?? prev?.score ?? evals.slice(0, ply + 1).findLast(Boolean)?.score
   const analyzed = evals.filter(Boolean).length
 
@@ -214,7 +206,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
     ? [{ startSquare: current.best.slice(0, 2), endSquare: current.best.slice(2, 4), color: 'rgba(43, 58, 143, .85)' }]
     : []
 
-  // Lignes de l'historique : la partie peut commencer par un coup noir (PGN avec [FEN]).
   const offset = game.moves[0].color === 'b' ? 1 : 0
   const cells: (number | null)[] = [...Array(offset).fill(null), ...game.moves.map((_, i) => i)]
   const rows = Array.from({ length: Math.ceil(cells.length / 2) }, (_, r) => cells.slice(r * 2, r * 2 + 2))
@@ -241,7 +232,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
-        {/* Zone de jeu */}
         <section className="flex gap-2">
           <EvalBar score={barScore} flipped={flipped} />
           <div className="aspect-square min-w-0 flex-1">
@@ -262,14 +252,12 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
           </div>
         </section>
 
-        {/* Analyse et contrôles */}
         <section className="flex min-h-0 flex-col gap-4 lg:max-h-[calc(100dvh-10.5rem)]">
           <div className="space-y-2 rounded-md border-2 border-encre bg-papier-2 p-4" aria-live="polite">
             {shownMove ? (
               <>
                 <div className="flex items-center gap-2">
                   {label ? (
-                    // Le libellé est déjà écrit juste à côté.
                     <span aria-hidden="true">
                       <Badge label={label} />
                     </span>
@@ -306,7 +294,6 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
               </div>
               <p className="flex flex-wrap gap-x-1">
                 {line.map((m, i) => (
-                  // La variante ne fait que s'allonger ou se tronquer : l'index est une identité stable.
                   <button
                     key={i}
                     onClick={() => setLine(line.slice(0, i + 1))}
@@ -329,9 +316,7 @@ export default function AnalysisView({ game, onBack }: { game: Game; onBack: () 
             <button className={navBtn} onClick={() => setFlipped((f) => !f)} aria-label="Retourner l'échiquier"><Icone d={ICO.retourner} /></button>
           </div>
 
-          {/* relative : sert de référence aux offsetTop des coups */}
           <div ref={listRef} className="relative min-h-48 flex-1 overflow-y-auto rounded-md border-2 border-encre bg-papier-2 px-3 pb-2">
-            {/* La feuille de notation : en-tête Blancs / Noirs, lignes réglées, coups au stylo bleu. */}
             <div aria-hidden="true" className="sticky top-0 grid grid-cols-[2.5rem_1fr_1fr] gap-x-1 border-b-2 border-encre bg-papier-2 pb-1.5 pt-2.5 text-xs font-semibold text-encre-douce">
               <span />
               <span className="px-2">Blancs</span>

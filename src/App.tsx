@@ -4,7 +4,6 @@ import Entete from './Entete.tsx'
 import Pied from './Pied.tsx'
 import { SAMPLE_PGN, parseGame, type Game } from './analysis.ts'
 
-// Boutons simples, coins légèrement arrondis, texte normal (plus de petites capitales espacées).
 const pastille = 'rounded-md px-5 py-3 text-[0.9375rem] font-semibold transition-colors active:scale-[0.97]'
 
 export default function App() {
