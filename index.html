@@ -16,9 +16,132 @@
     <meta property="og:site_name" content="Pierre Dunand-Chatellet" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css?v=20261216-3" />
+    <script type="module" src="./js/app.js?v=20261216-3"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="entete">
+      <img src="./marque.svg" width="30" height="30" alt="" />
+      <span>Analyse d’échecs</span>
+    </header>
+
+    <main id="accueil" class="accueil">
+      <div>
+        <h1>Analyse de partie</h1>
+        <p class="chapeau">Collez le PGN d'une partie : Stockfish l'analyse directement dans votre navigateur.</p>
+      </div>
+      <form id="saisie">
+        <label for="pgn" class="lecteur">PGN de la partie</label>
+        <textarea id="pgn" maxlength="200000" rows="14" spellcheck="false" aria-invalid="false" placeholder="[Event &quot;…&quot;]&#10;&#10;1. e4 e5 2. Nf3 Nc6 …"></textarea>
+        <p id="pgn-error" class="erreur" hidden></p>
+        <div class="actions">
+          <button id="analyser" type="submit" class="bouton plein" disabled>Analyser la partie</button>
+          <button id="exemple" type="button" class="bouton">Charger un exemple</button>
+        </div>
+      </form>
+    </main>
+
+    <main id="chargement" class="attente" hidden>
+      <div role="status">
+        <div class="roue"></div>
+        <p>Initialisation de Stockfish et analyse de la position initiale…</p>
+      </div>
+    </main>
+
+    <main id="panne" class="attente" hidden>
+      <div>
+        <p id="panne-message" class="rouge"></p>
+        <button id="retour" type="button" class="bouton">Retour</button>
+      </div>
+    </main>
+
+    <main id="analyse" class="analyse" hidden>
+      <header class="titre">
+        <div>
+          <h1 id="joueurs"></h1>
+          <p id="infos"></p>
+        </div>
+        <button id="nouvelle" type="button" class="bouton petit">Nouvelle partie</button>
+      </header>
+
+      <div class="colonnes">
+        <section class="plateau">
+          <div id="evaluation" class="evaluation" role="meter" aria-label="Évaluation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="niveau"></div>
+            <span></span>
+          </div>
+          <div id="echiquier" class="echiquier" role="group" aria-label="Échiquier" aria-describedby="echiquier-aide">
+            <svg viewBox="0 0 2048 2048" aria-hidden="true">
+              <marker id="pointe" markerWidth="2" markerHeight="2.5" refX="1.25" refY="1.25" orient="auto">
+                <polygon points="0.3 0, 2 1.25, 0.3 2.5" />
+              </marker>
+              <path id="fleche" marker-end="url(#pointe)" />
+            </svg>
+            <div id="promotion" class="promotion" role="dialog" aria-label="Promotion : choisir la pièce" hidden>
+              <button type="button" value="q" title="Dame"><img alt="Dame" draggable="false" /></button>
+              <button type="button" value="n" title="Cavalier"><img alt="Cavalier" draggable="false" /></button>
+              <button type="button" value="r" title="Tour"><img alt="Tour" draggable="false" /></button>
+              <button type="button" value="b" title="Fou"><img alt="Fou" draggable="false" /></button>
+            </div>
+          </div>
+          <p id="echiquier-aide" class="lecteur">Flèches pour changer de case, Entrée pour prendre puis poser une pièce, Échap pour annuler.</p>
+        </section>
+
+        <section class="notes">
+          <div class="carte commentaire" aria-live="polite">
+            <p class="verdict"><span id="verdict-badge" class="badge" aria-hidden="true"></span><span id="verdict"></span></p>
+            <p id="comparaison">Coup joué : <b id="joue"></b><span class="barre">|</span>Meilleur coup possible : <b id="meilleur"></b></p>
+            <p class="douce">Évaluation : <b id="score"></b><span id="suggestion"><span class="barre">|</span>Suggestion ici : <b id="suggere"></b></span></p>
+          </div>
+
+          <div id="variante" class="variante" hidden>
+            <div>
+              <span>Variante</span>
+              <button id="variante-quitter" type="button">Revenir à la partie</button>
+            </div>
+            <p id="variante-coups"></p>
+          </div>
+
+          <div class="navigation">
+            <button id="debut" type="button" aria-label="Début"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6" /></svg></button>
+            <button id="precedent" type="button" aria-label="Coup précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+            <button id="suivant" type="button" aria-label="Coup suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+            <button id="fin" type="button" aria-label="Fin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6" /></svg></button>
+            <button id="retourner" type="button" aria-label="Retourner l'échiquier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" /></svg></button>
+          </div>
+
+          <div id="coups" class="coups">
+            <div class="camps" aria-hidden="true"><span></span><span>Blancs</span><span>Noirs</span></div>
+            <ol id="liste"></ol>
+          </div>
+
+          <div class="carte resume">
+            <table>
+              <caption class="lecteur">Résumé par joueur</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Joueur</th>
+                  <th scope="col">Précision</th>
+                  <th scope="col"><span class="badge bleu" title="Brillant"><span aria-hidden="true">!!</span><span class="lecteur">Brillant</span></span></th>
+                  <th scope="col"><span class="badge bleu" title="Bon"><span aria-hidden="true">!</span><span class="lecteur">Bon</span></span></th>
+                  <th scope="col"><span class="badge ocre" title="Imprécision"><span aria-hidden="true">?!</span><span class="lecteur">Imprécision</span></span></th>
+                  <th scope="col"><span class="badge rouge" title="Erreur"><span aria-hidden="true">?</span><span class="lecteur">Erreur</span></span></th>
+                  <th scope="col"><span class="badge rouge" title="Gaffe"><span aria-hidden="true">??</span><span class="lecteur">Gaffe</span></span></th>
+                </tr>
+              </thead>
+              <tbody id="resume"></tbody>
+            </table>
+          </div>
+
+          <p id="avancement" class="avancement"></p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="pied">
+      <a href="https://dunandchatellet.fr/" class="auteur"><img src="./marque-p.svg" width="18" height="18" alt="" />Un projet de Pierre Dunand-Chatellet</a>
+      <a href="https://dunandchatellet.fr/mentions-legales.html">Mentions légales</a>
+      <span>Moteur <a href="https://github.com/nmrugg/stockfish.js">Stockfish</a>, sous <a href="./stockfish/COPYING.txt">licence GPL v3</a></span>
+    </footer>
   </body>
 </html>
