@@ -1,28 +1,14 @@
-import { Chess, type Move, type PieceSymbol } from 'chess.js'
+import { Chess } from '../lib/chess.js?v=20261216-3'
 
 export const MATE = 100_000
-
-export type Label = 'Brillant' | 'Bon' | 'Imprécision' | 'Erreur' | 'Gaffe'
-
-export interface PositionEval {
-  score: number
-  best: string | null
-}
-
-export interface Game {
-  headers: Record<string, string>
-  moves: Move[]
-  fens: string[]
-}
-
 export const MAX_PLIES = 600
 
-export function parseGame(pgn: string): Game {
+export function parseGame(pgn) {
   const chess = new Chess()
   try {
     chess.loadPgn(pgn)
   } catch (e) {
-    throw new Error(`PGN invalide : ${(e as Error).message}`)
+    throw new Error(`PGN invalide : ${e.message}`)
   }
   const moves = chess.history({ verbose: true })
   if (moves.length === 0) throw new Error('La partie ne contient aucun coup.')
@@ -30,7 +16,7 @@ export function parseGame(pgn: string): Game {
   return { headers: chess.getHeaders(), moves, fens: [moves[0].before, ...moves.map((m) => m.after)] }
 }
 
-export function parseScore(line: string, whiteToMove: boolean): number | null {
+export function parseScore(line, whiteToMove) {
   const m = / score (cp|mate) (-?\d+)/.exec(line)
   if (!m || / (lower|upper)bound/.test(line)) return null
   const n = Number(m[2])
@@ -38,9 +24,9 @@ export function parseScore(line: string, whiteToMove: boolean): number | null {
   return whiteToMove ? stm : -stm
 }
 
-const isMate = (v: number) => Math.abs(v) > MATE - 1000
+const isMate = (v) => Math.abs(v) > MATE - 1000
 
-export function formatScore(v: number): string {
+export function formatScore(v) {
   if (isMate(v)) {
     const d = MATE - Math.abs(v)
     return d === 0 ? '#' : `${v < 0 ? '-' : ''}M${d}`
@@ -48,14 +34,14 @@ export function formatScore(v: number): string {
   return `${v > 0 ? '+' : ''}${(v / 100).toFixed(1)}`
 }
 
-export function whitePercent(v: number): number {
+export function whitePercent(v) {
   if (isMate(v)) return v > 0 ? 100 : 0
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * v)) - 1)
 }
 
-const clamp = (v: number) => Math.max(-1000, Math.min(1000, v))
+const clamp = (v) => Math.max(-1000, Math.min(1000, v))
 
-export function classify(before: number, after: number, whiteMoved: boolean, isBest: boolean, sacrifice: boolean): Label {
+export function classify(before, after, whiteMoved, isBest, sacrifice) {
   const sign = whiteMoved ? 1 : -1
   if (isBest) return sacrifice && sign * after > -100 ? 'Brillant' : 'Bon'
   const loss = sign * (clamp(before) - clamp(after))
@@ -65,41 +51,49 @@ export function classify(before: number, after: number, whiteMoved: boolean, isB
   return 'Gaffe'
 }
 
-export function labelFor(m: Move, before?: PositionEval, after?: PositionEval): Label | null {
+export function labelFor(m, before, after) {
   if (!before || !after) return null
   const isBest = before.best === m.lan
   return classify(before.score, after.score, m.color === 'w', isBest, isBest && isSacrifice(m))
 }
 
-export function moveAccuracy(before: number, after: number, whiteMoved: boolean): number {
-  const wp = (v: number) => (whiteMoved ? whitePercent(v) : 100 - whitePercent(v))
+export function moveAccuracy(before, after, whiteMoved) {
+  const wp = (v) => (whiteMoved ? whitePercent(v) : 100 - whitePercent(v))
   const drop = Math.max(0, wp(before) - wp(after))
   return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * drop) - 3.1669))
 }
 
-export function tryMove(fen: string, from: string, to: string): Move | null {
+export function tryMove(fen, from, to, promotion = 'q') {
   try {
-    return new Chess(fen).move({ from, to, promotion: 'q' })
+    return new Chess(fen).move({ from, to, promotion })
   } catch {
     return null
   }
 }
 
-const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
+export function piecesOn(fen) {
+  return new Map(new Chess(fen).board().flat().filter(Boolean).map((p) => [p.square, p.color + p.type]))
+}
 
-export function isSacrifice(m: Move): boolean {
+export function legalTargets(fen, from) {
+  return new Set(new Chess(fen).moves({ square: from, verbose: true }).map((m) => m.to))
+}
+
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 }
+
+export function isSacrifice(m) {
   const piece = m.promotion ?? m.piece
   if (piece === 'p' || piece === 'k') return false
   const board = new Chess(m.after)
   const attackers = board.attackers(m.to, m.color === 'w' ? 'b' : 'w')
   if (attackers.length === 0) return false
   const defended = board.attackers(m.to, m.color).length > 0
-  const cheapest = Math.min(...attackers.map((sq) => VALUE[board.get(sq)!.type]))
+  const cheapest = Math.min(...attackers.map((sq) => VALUE[board.get(sq).type]))
   const lost = defended ? VALUE[piece] - cheapest : VALUE[piece]
   return lost - (m.captured ? VALUE[m.captured] : 0) >= 1
 }
 
-export function uciToSan(fen: string, uci: string): string {
+export function uciToSan(fen, uci) {
   try {
     return new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san
   } catch {

@@ -7,13 +7,15 @@ import {
   formatScore,
   isSacrifice,
   labelFor,
+  legalTargets,
   moveAccuracy,
   parseGame,
   parseScore,
+  piecesOn,
   tryMove,
   uciToSan,
   whitePercent,
-} from './analysis.ts'
+} from '../js/analysis.js'
 
 assert.equal(parseScore('info depth 10 score cp 35 nodes 1 pv e2e4', true), 35)
 assert.equal(parseScore('info depth 10 score cp 35 nodes 1 pv e2e4', false), -35)
@@ -53,6 +55,15 @@ assert.throws(() => parseGame(shuffle), /trop longue/)
 assert.equal(tryMove(g.fens[0], 'e2', 'e4')?.san, 'e4')
 assert.equal(tryMove(g.fens[0], 'e2', 'e5'), null)
 assert.equal(tryMove('8/P7/8/8/8/8/8/k6K w - - 0 1', 'a7', 'a8')?.san, 'a8=Q+')
+assert.equal(tryMove('8/P7/8/8/8/8/8/k6K w - - 0 1', 'a7', 'a8', 'n')?.san, 'a8=N')
+assert.equal(tryMove(g.fens[0], 'e2', 'e4', 'n')?.san, 'e4')
+
+assert.deepEqual([...legalTargets(g.fens[0], 'g1')].sort(), ['f3', 'h3'])
+assert.equal(legalTargets(g.fens[0], 'e7').size, 0)
+assert.equal(legalTargets('8/P7/8/8/8/8/8/k6K w - - 0 1', 'a7').size, 1)
+assert.ok(legalTargets(g.fens[22], 'e1').has('c1'))
+assert.equal(piecesOn(g.fens[0]).size, 32)
+assert.equal(piecesOn(g.fens[1]).get('e4'), 'wp')
 
 assert.equal(labelFor(g.moves[0], undefined, { score: 30, best: null }), null)
 assert.equal(labelFor(g.moves[0], { score: 30, best: 'e2e4' }, { score: 25, best: 'e7e5' }), 'Bon')
@@ -64,4 +75,4 @@ assert.ok(moveAccuracy(0, -500, true) < 30)
 assert.ok(Math.abs(moveAccuracy(0, -500, true) - moveAccuracy(0, 500, false)) < 1e-9)
 assert.ok(moveAccuracy(0, 300, true) > 99)
 
-console.log('analysis.check : OK')
+console.log('analysis.test : OK')
